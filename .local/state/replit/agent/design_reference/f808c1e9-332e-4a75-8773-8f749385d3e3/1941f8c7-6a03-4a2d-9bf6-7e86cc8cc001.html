@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUEL - Management Trainee Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'fuel-blue': '#1976D2',
+                        'fuel-orange': '#FF9800',
+                        'fuel-gray': '#757575',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-active {
+            border-bottom: 3px solid #1976D2;
+            color: #1976D2;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #4CAF50 0%, #4CAF50 var(--progress, 0%), #E0E0E0 var(--progress, 0%), #E0E0E0 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation Header -->
+    <nav id="mainNav" class="bg-white shadow-sm border-b hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-fuel-blue rounded-lg flex items-center justify-center">
+                        <i class="fas fa-rocket text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-fuel-blue">FUEL</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="adminToggle" class="text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full transition-colors">
+                        <i class="fas fa-user-cog mr-1"></i>
+                        <span id="adminToggleText">Admin Mode</span>
+                    </button>
+                    <button id="logoutBtn" class="text-fuel-gray hover:text-red-500 transition-colors">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-fuel-blue to-blue-600">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-fuel-blue rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-rocket text-white text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-900">Welcome to FUEL</h2>
+                <p class="text-fuel-gray mt-2">Management Trainee Platform</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div class="relative">
+                    <input type="email" id="loginEmail" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent transition-all peer"
+                           placeholder=" ">
+                    <label for="loginEmail" class="absolute left-4 -top-2 bg-white px-1 text-sm text-fuel-gray peer-placeholder-shown:top-3 peer-placeholder-shown:text-base peer-focus:-top-2 peer-focus:text-sm peer-focus:text-fuel-blue transition-all">
+                        Email Address
+                    </label>
+                </div>
+                
+                <div class="relative">
+                    <input type="password" id="loginPassword" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent transition-all peer"
+                           placeholder=" ">
+                    <label for="loginPassword" class="absolute left-4 -top-2 bg-white px-1 text-sm text-fuel-gray peer-placeholder-shown:top-3 peer-placeholder-shown:text-base peer-focus:-top-2 peer-focus:text-sm peer-focus:text-fuel-blue transition-all">
+                        Password
+                    </label>
+                </div>
+                
+                <div id="loginError" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span id="loginErrorText">Invalid credentials</span>
+                </div>
+                
+                <button type="submit" class="w-full bg-fuel-blue hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Sign In
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center text-sm text-fuel-gray">
+                Demo Credentials: admin@fuel.com / password123
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <!-- Dashboard Tabs -->
+        <div class="bg-white border-b sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex space-x-8 overflow-x-auto">
+                    <button class="tab-btn py-4 px-2 border-b-3 border-transparent hover:text-fuel-blue transition-colors whitespace-nowrap tab-active" data-tab="dashboard">
+                        <i class="fas fa-home mr-2"></i>Dashboard
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-3 border-transparent hover:text-fuel-blue transition-colors whitespace-nowrap" data-tab="profile">
+                        <i class="fas fa-user mr-2"></i>My Profile
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-3 border-transparent hover:text-fuel-blue transition-colors whitespace-nowrap" data-tab="journey">
+                        <i class="fas fa-map-marked-alt mr-2"></i>Journey Tracker
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-3 border-transparent hover:text-fuel-blue transition-colors whitespace-nowrap" data-tab="tasks">
+                        <i class="fas fa-tasks mr-2"></i>Tasks & Reflections
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-3 border-transparent hover:text-fuel-blue transition-colors whitespace-nowrap" data-tab="leaderboard">
+                        <i class="fas fa-trophy mr-2"></i>Leaderboard
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-3 border-transparent hover:text-fuel-blue transition-colors whitespace-nowrap" data-tab="resources">
+                        <i class="fas fa-folder mr-2"></i>Resources
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Content Areas -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="tab-content">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Welcome back, <span id="userName">Sarah Chen</span>! 🚀</h2>
+                    <p class="text-fuel-gray">Let's continue your journey to management excellence.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-fuel-gray text-sm">Progress</p>
+                                <p class="text-2xl font-bold text-gray-900">68%</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-green-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-fuel-gray text-sm">Points</p>
+                                <p class="text-2xl font-bold text-gray-900">2,450</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-star text-fuel-orange"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-fuel-gray text-sm">Completed</p>
+                                <p class="text-2xl font-bold text-gray-900">12/18</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-check-circle text-fuel-blue"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-fuel-gray text-sm">Rank</p>
+                                <p class="text-2xl font-bold text-gray-900">#3</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-medal text-purple-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activities</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3 p-3 bg-green-50 rounded-lg">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900">Completed: Leadership Fundamentals</p>
+                                    <p class="text-sm text-fuel-gray">2 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg">
+                                <i class="fas fa-play-circle text-fuel-blue"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900">Started: Strategic Thinking</p>
+                                    <p class="text-sm text-fuel-gray">Yesterday</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-orange-50 rounded-lg">
+                                <i class="fas fa-comment text-fuel-orange"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900">Reflection submitted</p>
+                                    <p class="text-sm text-fuel-gray">3 days ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Upcoming Sessions</h3>
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-fuel-blue pl-4">
+                                <p class="font-medium text-gray-900">Financial Acumen Workshop</p>
+                                <p class="text-sm text-fuel-gray">Tomorrow, 2:00 PM</p>
+                                <p class="text-xs text-fuel-blue mt-1">Business Brilliance Track</p>
+                            </div>
+                            <div class="border-l-4 border-fuel-orange pl-4">
+                                <p class="font-medium text-gray-900">Innovation Lab Session</p>
+                                <p class="text-sm text-fuel-gray">Friday, 10:00 AM</p>
+                                <p class="text-xs text-fuel-orange mt-1">Creative Circuit Track</p>
+                            </div>
+                            <div class="border-l-4 border-green-500 pl-4">
+                                <p class="font-medium text-gray-900">AI & Future Tech</p>
+                                <p class="text-sm text-fuel-gray">Next Monday, 3:00 PM</p>
+                                <p class="text-xs text-green-500 mt-1">Future Forward Track</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profileTab" class="tab-content hidden">
+                <div class="max-w-4xl">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-8">My Profile</h2>
+                    
+                    <form id="profileForm" class="bg-white p-8 rounded-xl shadow-sm border">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                <input type="text" id="profileName" value="Sarah Chen" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">College</label>
+                                <input type="text" id="profileCollege" value="Stanford University" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                                <input type="text" id="profileLocation" value="San Francisco, CA" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Domain</label>
+                                <select id="profileDomain" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent">
+                                    <option>Technology</option>
+                                    <option>Marketing</option>
+                                    <option>Finance</option>
+                                    <option>Operations</option>
+                                    <option>HR</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Buddy</label>
+                                <input type="text" id="profileBuddy" value="Mike Johnson" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Manager</label>
+                                <input type="text" id="profileManager" value="Jennifer Liu" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent">
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Career Aspirations</label>
+                            <textarea id="profileAspirations" rows="3" 
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent"
+                                      placeholder="Describe your career goals and aspirations...">To become a technology leader who drives innovation and builds products that positively impact millions of users worldwide.</textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Key Strengths</label>
+                                <textarea id="profileStrengths" rows="3" 
+                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent"
+                                          placeholder="List your key strengths...">Problem-solving, analytical thinking, team collaboration, strategic planning, technical expertise</textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Development Areas</label>
+                                <textarea id="profileDevelopment" rows="3" 
+                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuel-blue focus:border-transparent"
+                                          placeholder="Areas you want to develop...">Public speaking, cross-functional leadership, financial acumen, international business experience</textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 flex justify-end">
+                            <button type="submit" class="bg-fuel-blue hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                                <i class="fas fa-save mr-2"></i>
+                                Save Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Journey Tracker Tab -->
+            <div id="journeyTab" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Journey Tracker</h2>
+                
+                <div class="space-y-8">
+                    <!-- Business Brilliance -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-chart-line text-fuel-blue"></i>
+                                </div>
+                                Business Brilliance
+                            </h3>
+                            <span class="text-sm text-fuel-gray">4/5 Completed</span>
+                        </div>
+                        <div class="progress-bar h-2 rounded-full mb-4" style="--progress: 80%"></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="session-item p-4 border rounded-lg" data-status="completed">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Financial Fundamentals</h4>
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Completed</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Understanding financial statements and KPIs</p>
+                                <button class="text-fuel-blue text-sm hover:underline">View Reflection</button>
+                            </div>
+                            
+                            <div class="session-item p-4 border rounded-lg" data-status="in-progress">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Strategic Thinking</h4>
+                                    <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">In Progress</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Developing strategic mindset and analysis</p>
+                                <button class="text-fuel-blue text-sm hover:underline" onclick="markCompleted(this)">Mark Complete</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Corporate Essentials -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-building text-green-600"></i>
+                                </div>
+                                Corporate Essentials
+                            </h3>
+                            <span class="text-sm text-fuel-gray">3/4 Completed</span>
+                        </div>
+                        <div class="progress-bar h-2 rounded-full mb-4" style="--progress: 75%"></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="session-item p-4 border rounded-lg" data-status="completed">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Company Policies & Ethics</h4>
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Completed</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Understanding corporate governance</p>
+                                <button class="text-fuel-blue text-sm hover:underline">View Reflection</button>
+                            </div>
+                            
+                            <div class="session-item p-4 border rounded-lg" data-status="not-started">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Compliance Training</h4>
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Not Started</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Legal and regulatory requirements</p>
+                                <button class="text-fuel-blue text-sm hover:underline" onclick="startSession(this)">Start Session</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Culture and Compass -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                                <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-compass text-purple-600"></i>
+                                </div>
+                                Culture and Compass
+                            </h3>
+                            <span class="text-sm text-fuel-gray">2/3 Completed</span>
+                        </div>
+                        <div class="progress-bar h-2 rounded-full mb-4" style="--progress: 67%"></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="session-item p-4 border rounded-lg" data-status="completed">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Company Values Workshop</h4>
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Completed</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Living our core values daily</p>
+                                <button class="text-fuel-blue text-sm hover:underline">View Reflection</button>
+                            </div>
+                            
+                            <div class="session-item p-4 border rounded-lg" data-status="not-started">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Leadership Legacy</h4>
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Not Started</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Building leadership presence</p>
+                                <button class="text-fuel-blue text-sm hover:underline" onclick="startSession(this)">Start Session</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Creative Circuit -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-lightbulb text-fuel-orange"></i>
+                                </div>
+                                Creative Circuit
+                            </h3>
+                            <span class="text-sm text-fuel-gray">2/4 Completed</span>
+                        </div>
+                        <div class="progress-bar h-2 rounded-full mb-4" style="--progress: 50%"></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="session-item p-4 border rounded-lg" data-status="completed">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Innovation Workshop</h4>
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Completed</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Design thinking and innovation methods</p>
+                                <button class="text-fuel-blue text-sm hover:underline">View Reflection</button>
+                            </div>
+                            
+                            <div class="session-item p-4 border rounded-lg" data-status="in-progress">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Creative Problem Solving</h4>
+                                    <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">In Progress</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Advanced creative techniques</p>
+                                <button class="text-fuel-blue text-sm hover:underline" onclick="markCompleted(this)">Mark Complete</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Future Forward -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                                <div class="w-8 h-8 bg-pink-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-rocket text-pink-600"></i>
+                                </div>
+                                Future Forward
+                            </h3>
+                            <span class="text-sm text-fuel-gray">1/3 Completed</span>
+                        </div>
+                        <div class="progress-bar h-2 rounded-full mb-4" style="--progress: 33%"></div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="session-item p-4 border rounded-lg" data-status="completed">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Digital Transformation</h4>
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Completed</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Understanding digital disruption</p>
+                                <button class="text-fuel-blue text-sm hover:underline">View Reflection</button>
+                            </div>
+                            
+                            <div class="session-item p-4 border rounded-lg" data-status="not-started">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">AI & Future Technologies</h4>
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Not Started</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">Emerging tech and business impact</p>
+                                <button class="text-fuel-blue text-sm hover:underline" onclick="startSession(this)">Start Session</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks & Reflections Tab -->
+            <div id="tasksTab" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Tasks & Reflections</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Pending Tasks</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-orange-200 bg-orange-50 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-gray-900">Strategic Thinking Reflection</h4>
+                                    <span class="text-xs text-fuel-orange">Due: Tomorrow</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-3">Submit your reflection on the strategic thinking session</p>
+                                <button class="bg-fuel-orange hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                    Start Reflection
+                                </button>
+                            </div>
+                            
+                            <div class="p-4 border border-blue-200 bg-blue-50 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-gray-900">Innovation Project Proposal</h4>
+                                    <span class="text-xs text-fuel-blue">Due: Next Week</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-3">Propose an innovative solution for a business challenge</p>
+                                <button class="bg-fuel-blue hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                    Start Task
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Recent Reflections</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-green-200 bg-green-50 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-gray-900">Financial Fundamentals</h4>
+                                    <span class="text-xs text-green-600">Completed</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">"This session gave me deep insights into how financial metrics drive business decisions..."</p>
+                                <div class="flex items-center text-xs text-fuel-gray">
+                                    <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                    Rating: 5/5 • Submitted 2 days ago
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 border border-green-200 bg-green-50 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-gray-900">Company Values Workshop</h4>
+                                    <span class="text-xs text-green-600">Completed</span>
+                                </div>
+                                <p class="text-sm text-fuel-gray mb-2">"Understanding our core values helped me align my personal mission with company goals..."</p>
+                                <div class="flex items-center text-xs text-fuel-gray">
+                                    <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                    Rating: 4/5 • Submitted 1 week ago
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Tab -->
+            <div id="leaderboardTab" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Leaderboard</h2>
+                
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="p-6 border-b bg-gradient-to-r from-fuel-blue to-blue-600 text-white">
+                        <h3 class="text-xl font-semibold">MT Cohort 2024 Rankings</h3>
+                        <p class="text-blue-100 mt-1">Based on completed sessions, reflection quality, and engagement</p>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Domain</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Points</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr class="bg-yellow-50">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <i class="fas fa-crown text-yellow-500 mr-2"></i>
+                                            <span class="font-bold text-lg">1</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Alex Rodriguez</div>
+                                        <div class="text-sm text-fuel-gray">Stanford Graduate</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Technology</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-lg font-bold text-fuel-blue">2,890</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">85%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">17/20</td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <i class="fas fa-medal text-gray-400 mr-2"></i>
+                                            <span class="font-bold text-lg">2</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Maya Patel</div>
+                                        <div class="text-sm text-fuel-gray">MIT Graduate</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Finance</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-lg font-bold text-fuel-blue">2,650</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 78%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">78%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">15/19</td>
+                                </tr>
+                                <tr class="bg-blue-50">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <i class="fas fa-medal text-orange-500 mr-2"></i>
+                                            <span class="font-bold text-lg">3</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Sarah Chen</div>
+                                        <div class="text-sm text-fuel-gray">Stanford Graduate</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Technology</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-lg font-bold text-fuel-blue">2,450</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-orange-500 h-2 rounded-full" style="width: 68%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">68%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">12/18</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="font-bold text-lg text-gray-600">4</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">David Kim</div>
+                                        <div class="text-sm text-fuel-gray">Berkeley Graduate</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Marketing</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-lg font-bold text-fuel-blue">2,200</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-orange-500 h-2 rounded-full" style="width: 60%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">60%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">11/18</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="font-bold text-lg text-gray-600">5</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Emma Johnson</div>
+                                        <div class="text-sm text-fuel-gray">Harvard Graduate</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Operations</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-lg font-bold text-fuel-blue">1,980</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-red-500 h-2 rounded-full" style="width: 52%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">52%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">9/17</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources Tab -->
+            <div id="resourcesTab" class="tab-content hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Resources</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Upload Resources</h3>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-fuel-blue transition-colors">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                            <h4 class="text-lg font-medium text-gray-900 mb-2">Drop files here or click to upload</h4>
+                            <p class="text-fuel-gray mb-4">Support for PDF, DOC, PPT files up to 10MB</p>
+                            <input type="file" id="fileUpload" class="hidden" multiple accept=".pdf,.doc,.docx,.ppt,.pptx">
+                            <button onclick="document.getElementById('fileUpload').click()" 
+                                    class="bg-fuel-blue hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors">
+                                Choose Files
+                            </button>
+                        </div>
+                        
+                        <div id="uploadedFiles" class="mt-6 space-y-3">
+                            <!-- Uploaded files will appear here -->
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Available Resources</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-pdf text-red-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">MT Handbook 2024</h4>
+                                        <p class="text-sm text-fuel-gray">Complete guide for new MTs</p>
+                                    </div>
+                                </div>
+                                <button class="text-fuel-blue hover:bg-blue-50 px-3 py-1 rounded transition-colors">
+                                    <i class="fas fa-download mr-1"></i>Download
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-powerpoint text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Leadership Framework</h4>
+                                        <p class="text-sm text-fuel-gray">Core leadership competencies</p>
+                                    </div>
+                                </div>
+                                <button class="text-fuel-blue hover:bg-blue-50 px-3 py-1 rounded transition-colors">
+                                    <i class="fas fa-download mr-1"></i>Download
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-excel text-green-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Goal Setting Template</h4>
+                                        <p class="text-sm text-fuel-gray">SMART goals worksheet</p>
+                                    </div>
+                                </div>
+                                <button class="text-fuel-blue hover:bg-blue-50 px-3 py-1 rounded transition-colors">
+                                    <i class="fas fa-download mr-1"></i>Download
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-link text-purple-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Learning Portal Access</h4>
+                                        <p class="text-sm text-fuel-gray">External learning resources</p>
+                                    </div>
+                                </div>
+                                <button class="text-fuel-blue hover:bg-blue-50 px-3 py-1 rounded transition-colors">
+                                    <i class="fas fa-external-link-alt mr-1"></i>Open
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Mode View -->
+            <div id="adminView" class="tab-content hidden">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900">Admin Dashboard</h2>
+                    <span class="bg-fuel-orange text-white px-3 py-1 rounded-full text-sm font-medium">Admin Mode</span>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-semibold text-gray-900">All MT Progress Overview</h3>
+                        <p class="text-fuel-gray mt-1">Comprehensive view of all Management Trainee progress</p>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Domain</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manager</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Points</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Active</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Alex Rodriguez</div>
+                                        <div class="text-sm text-fuel-gray">Stanford • Tech Track</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Technology</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Sarah Johnson</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">85%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">2,890</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-fuel-gray">2 hours ago</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <button class="text-fuel-blue hover:text-blue-700 mr-3">View</button>
+                                        <button class="text-fuel-gray hover:text-gray-700">Edit</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Sarah Chen</div>
+                                        <div class="text-sm text-fuel-gray">Stanford • Tech Track</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Technology</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Jennifer Liu</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-orange-500 h-2 rounded-full" style="width: 68%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">68%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">2,450</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-fuel-gray">Currently online</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <button class="text-fuel-blue hover:text-blue-700 mr-3">View</button>
+                                        <button class="text-fuel-gray hover:text-gray-700">Edit</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">Maya Patel</div>
+                                        <div class="text-sm text-fuel-gray">MIT • Finance Track</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Finance</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Robert Chen</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 78%"></div>
+                                            </div>
+                                            <span class="text-sm font-medium text-gray-900">78%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">2,650</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-fuel-gray">1 day ago</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <button class="text-fuel-blue hover:text-blue-700 mr-3">View</button>
+                                        <button class="text-fuel-gray hover:text-gray-700">Edit</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer" class="fixed top-4 right-4 z-50"></div>
+
+    <script>
+        (function() {
+            // Application State
+            let currentUser = null;
+            let isAdminMode = false;
+            let currentTab = 'dashboard';
+
+            // Mock data
+            const mockUsers = {
+                'admin@fuel.com': {
+                    password: 'password123',
+                    name: 'Sarah Chen',
+                    role: 'MT',
+                    profile: {
+                        college: 'Stanford University',
+                        location: 'San Francisco, CA',
+                        domain: 'Technology',
+                        buddy: 'Mike Johnson',
+                        manager: 'Jennifer Liu',
+                        aspirations: 'To become a technology leader who drives innovation and builds products that positively impact millions of users worldwide.',
+                        strengths: 'Problem-solving, analytical thinking, team collaboration, strategic planning, technical expertise',
+                        development: 'Public speaking, cross-functional leadership, financial acumen, international business experience'
+                    }
+                }
+            };
+
+            // DOM Elements
+            const loginPage = document.getElementById('loginPage');
+            const mainApp = document.getElementById('mainApp');
+            const mainNav = document.getElementById('mainNav');
+            const loginForm = document.getElementById('loginForm');
+            const loginError = document.getElementById('loginError');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const adminToggle = document.getElementById('adminToggle');
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            // Initialize Application
+            function init() {
+                // Check if user is already logged in
+                const savedUser = localStorage.getItem('fuelCurrentUser');
+                if (savedUser) {
+                    currentUser = JSON.parse(savedUser);
+                    showMainApp();
+                } else {
+                    showLoginPage();
+                }
+
+                // Event Listeners
+                loginForm.addEventListener('submit', handleLogin);
+                logoutBtn.addEventListener('click', handleLogout);
+                adminToggle.addEventListener('click', toggleAdminMode);
+                
+                // Tab navigation
+                tabButtons.forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // Profile form
+                const profileForm = document.getElementById('profileForm');
+                if (profileForm) {
+                    profileForm.addEventListener('submit', handleProfileSave);
+                }
+
+                // File upload
+                const fileUpload = document.getElementById('fileUpload');
+                if (fileUpload) {
+                    fileUpload.addEventListener('change', handleFileUpload);
+                }
+            }
+
+            // Authentication Functions
+            function handleLogin(e) {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                // Mock authentication
+                if (mockUsers[email] && mockUsers[email].password === password) {
+                    currentUser = mockUsers[email];
+                    localStorage.setItem('fuelCurrentUser', JSON.stringify(currentUser));
+                    showMainApp();
+                    showMessage('Login successful! Welcome to FUEL.', 'success');
+                } else {
+                    showError('Invalid email or password. Try admin@fuel.com / password123');
+                }
+            }
+
+            function handleLogout() {
+                currentUser = null;
+                localStorage.removeItem('fuelCurrentUser');
+                isAdminMode = false;
+                showLoginPage();
+                showMessage('Logged out successfully.', 'info');
+            }
+
+            function showLoginPage() {
+                loginPage.classList.remove('hidden');
+                mainApp.classList.add('hidden');
+                mainNav.classList.add('hidden');
+            }
+
+            function showMainApp() {
+                loginPage.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                mainNav.classList.remove('hidden');
+                
+                // Update user name in dashboard
+                const userNameElement = document.getElementById('userName');
+                if (userNameElement && currentUser) {
+                    userNameElement.textContent = currentUser.name;
+                }
+                
+                // Load user profile data
+                loadProfileData();
+            }
+
+            function showError(message) {
+                const errorElement = document.getElementById('loginError');
+                const errorText = document.getElementById('loginErrorText');
+                errorText.textContent = message;
+                errorElement.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    errorElement.classList.add('hidden');
+                }, 5000);
+            }
+
+            // Tab Navigation
+            function switchTab(tabName) {
+                currentTab = tabName;
+                
+                // Update tab buttons
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('tab-active');
+                    if (btn.dataset.tab === tabName) {
+                        btn.classList.add('tab-active');
+                    }
+                });
+                
+                // Update tab contents
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                const activeTab = document.getElementById(tabName + 'Tab');
+                if (activeTab) {
+                    activeTab.classList.remove('hidden');
+                }
+                
+                // Show admin view if in admin mode
+                if (isAdminMode) {
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById('adminView').classList.remove('hidden');
+                }
+            }
+
+            // Admin Mode Toggle
+            function toggleAdminMode() {
+                isAdminMode = !isAdminMode;
+                const toggleText = document.getElementById('adminToggleText');
+                
+                if (isAdminMode) {
+                    toggleText.textContent = 'Exit Admin';
+                    adminToggle.classList.add('bg-fuel-orange', 'text-white');
+                    adminToggle.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+                    switchTab('admin'); // Switch to admin view
+                    showMessage('Admin mode activated', 'info');
+                } else {
+                    toggleText.textContent = 'Admin Mode';
+                    adminToggle.classList.remove('bg-fuel-orange', 'text-white');
+                    adminToggle.classList.add('bg-gray-100', 'hover:bg-gray-200');
+                    switchTab('dashboard'); // Return to dashboard
+                    showMessage('Admin mode deactivated', 'info');
+                }
+            }
+
+            // Profile Management
+            function loadProfileData() {
+                if (!currentUser || !currentUser.profile) return;
+                
+                const profile = currentUser.profile;
+                document.getElementById('profileName').value = currentUser.name || '';
+                document.getElementById('profileCollege').value = profile.college || '';
+                document.getElementById('profileLocation').value = profile.location || '';
+                document.getElementById('profileDomain').value = profile.domain || '';
+                document.getElementById('profileBuddy').value = profile.buddy || '';
+                document.getElementById('profileManager').value = profile.manager || '';
+                document.getElementById('profileAspirations').value = profile.aspirations || '';
+                document.getElementById('profileStrengths').value = profile.strengths || '';
+                document.getElementById('profileDevelopment').value = profile.development || '';
+            }
+
+            function handleProfileSave(e) {
+                e.preventDefault();
+                
+                // Update current user data
+                currentUser.name = document.getElementById('profileName').value;
+                currentUser.profile = {
+                    college: document.getElementById('profileCollege').value,
+                    location: document.getElementById('profileLocation').value,
+                    domain: document.getElementById('profileDomain').value,
+                    buddy: document.getElementById('profileBuddy').value,
+                    manager: document.getElementById('profileManager').value,
+                    aspirations: document.getElementById('profileAspirations').value,
+                    strengths: document.getElementById('profileStrengths').value,
+                    development: document.getElementById('profileDevelopment').value
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('fuelCurrentUser', JSON.stringify(currentUser));
+                
+                // Update dashboard name
+                const userNameElement = document.getElementById('userName');
+                if (userNameElement) {
+                    userNameElement.textContent = currentUser.name;
+                }
+                
+                showMessage('Profile saved successfully!', 'success');
+            }
+
+            // File Upload Handler
+            function handleFileUpload(e) {
+                const files = e.target.files;
+                const container = document.getElementById('uploadedFiles');
+                
+                Array.from(files).forEach(file => {
+                    const fileDiv = document.createElement('div');
+                    fileDiv.className = 'flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg';
+                    fileDiv.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-file text-green-600"></i>
+                            <div>
+                                <p class="font-medium text-gray-900">${file.name}</p>
+                                <p class="text-sm text-fuel-gray">${(file.size / 1024).toFixed(1)} KB</p>
+                            </div>
+                        </div>
+                        <span class="text-green-600 text-sm">Uploaded</span>
+                    `;
+                    container.appendChild(fileDiv);
+                });
+                
+                showMessage(`${files.length} file(s) uploaded successfully!`, 'success');
+            }
+
+            // Session Management Functions
+            window.markCompleted = function(button) {
+                const sessionItem = button.closest('.session-item');
+                const statusSpan = sessionItem.querySelector('span');
+                statusSpan.textContent = 'Completed';
+                statusSpan.className = 'px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full';
+                button.textContent = 'View Reflection';
+                button.onclick = null;
+                sessionItem.dataset.status = 'completed';
+                showMessage('Session marked as completed!', 'success');
+            };
+
+            window.startSession = function(button) {
+                const sessionItem = button.closest('.session-item');
+                const statusSpan = sessionItem.querySelector('span');
+                statusSpan.textContent = 'In Progress';
+                statusSpan.className = 'px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full';
+                button.textContent = 'Mark Complete';
+                button.onclick = () => markCompleted(button);
+                sessionItem.dataset.status = 'in-progress';
+                showMessage('Session started! Good luck!', 'success');
+            };
+
+            // Message System
+            function showMessage(message, type = 'info') {
+                const container = document.getElementById('messageContainer');
+                const messageDiv = document.createElement('div');
+                
+                let bgColor = 'bg-blue-500';
+                let icon = 'fas fa-info-circle';
+                
+                switch(type) {
+                    case 'success':
+                        bgColor = 'bg-green-500';
+                        icon = 'fas fa-check-circle';
+                        break;
+                    case 'error':
+                        bgColor = 'bg-red-500';
+                        icon = 'fas fa-exclamation-circle';
+                        break;
+                    case 'warning':
+                        bgColor = 'bg-orange-500';
+                        icon = 'fas fa-exclamation-triangle';
+                        break;
+                }
+                
+                messageDiv.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg mb-4 flex items-center space-x-2 transform transition-all duration-300 translate-x-full`;
+                messageDiv.innerHTML = `
+                    <i class="${icon}"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.remove()" class="ml-4 hover:bg-white hover:bg-opacity-20 rounded p-1">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                container.appendChild(messageDiv);
+                
+                // Animate in
+                setTimeout(() => {
+                    messageDiv.classList.remove('translate-x-full');
+                }, 100);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    messageDiv.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        if (messageDiv.parentElement) {
+                            messageDiv.remove();
+                        }
+                    }, 300);
+                }, 5000);
+            }
+
+            // Initialize the application
+            init();
+        })();
+    </script>
+</body>
+</html>
